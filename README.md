@@ -60,10 +60,18 @@ https://app.sub.main.com
 
 ## Installation
 
+If you want to run scripts from your **current branch** instead of hardcoded `master`:
+
+```bash
+BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
+BRANCH="${BRANCH:-master}"
+RAW_BASE="https://raw.githubusercontent.com/midlajc/proxc/refs/heads/${BRANCH}"
+```
+
 ### Server
 
 ```bash
-curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/install.sh | sudo bash -s -- -server
+curl -o- "${RAW_BASE}/install.sh" | sudo bash -s -- -server
 ```
 
 `install.sh` downloads helper assets (templates and scripts) from this repo during install.
@@ -86,7 +94,7 @@ Server setup installs and configures:
 ### Client
 
 ```bash
-curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/install.sh | bash -s -- -client
+curl -o- "${RAW_BASE}/install.sh" | bash -s -- -client
 ```
 
 `install.sh` downloads helper assets (templates and scripts) from this repo during install.
@@ -176,11 +184,11 @@ Ensure `~/.local/bin` is in `PATH`.
 Server:
 
 ```bash
-curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/uninstall.sh | sudo bash -s -- -server
+curl -o- "${RAW_BASE}/uninstall.sh" | sudo bash -s -- -server
 ```
 
 Client:
 
 ```bash
-curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/uninstall.sh | bash -s -- -client
+curl -o- "${RAW_BASE}/uninstall.sh" | bash -s -- -client
 ```
