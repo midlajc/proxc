@@ -193,6 +193,7 @@ bindPort = ${SERVER_PORT}
 subdomainHost = "${SERVER_ADDRESS}"
 
 vhostHTTPPort = 7080
+transport.tls.force = true
 
 auth.method = "token"
 auth.token = "${AUTH_TOKEN}"

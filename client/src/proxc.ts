@@ -352,6 +352,7 @@ async function writeFrpcConfig(config: ClientConfig, subdomain: string, localPor
     const configPath = path.join(CACHE_DIR, `${subdomain}.toml`);
     const toml = `serverAddr = "${config.serverAddress}"
 serverPort = ${config.serverPort}
+transport.tls.enable = true
 
 auth.method = "token"
 auth.token = "${escapeTomlString(config.authToken || "")}"
@@ -362,6 +363,7 @@ type = "http"
 localIP = "127.0.0.1"
 localPort = ${localPort}
 subdomain = "${escapeTomlString(subdomain)}"
+transport.useCompression = true
 `;
     await fsp.writeFile(configPath, toml, "utf8");
     return configPath;

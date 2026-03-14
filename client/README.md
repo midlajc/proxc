@@ -60,6 +60,8 @@ https://app.yourdomain.com
 
 Before starting the tunnel, the CLI calls the server registration endpoint to ensure HTTPS is provisioned for the requested subdomain.
 
+Tunnel traffic between `frpc` and `frps` uses TLS transport encryption, and each generated proxy enables FRP compression by default.
+
 ## Commands
 
 ### `proxc config`

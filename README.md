@@ -135,7 +135,7 @@ This flow now does:
 
 1. Calls registration API: `POST /_proxc/register`
 2. Issues/ensures cert for `app.<base-domain>`
-3. Starts FRP tunnel
+3. Starts an FRP tunnel with TLS transport encryption and proxy compression
 
 Output URL:
 
