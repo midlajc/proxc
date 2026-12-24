@@ -13,6 +13,7 @@ CERT_EMAIL = os.environ["CERT_EMAIL"]
 ACME_WEBROOT = os.environ.get("ACME_WEBROOT", "/var/www/proxc-acme")
 REGISTER_PORT = int(os.environ.get("REGISTER_PORT", "7090"))
 PROXY_UPSTREAM = os.environ.get("PROXY_UPSTREAM", "http://localhost:7080")
+PROXC_VERSION = os.environ["PROXC_VERSION"]
 
 NGINX_AVAILABLE_DIR = "/etc/nginx/sites-available"
 NGINX_ENABLED_DIR = "/etc/nginx/sites-enabled"
@@ -103,6 +104,14 @@ def parse_payload(content_type, raw_body):
     return subdomain, auth_token
 
 
+def version_payload():
+    return {
+        "productVersion": PROXC_VERSION,
+        "compatibilityPolicy": "major",
+        "clientInstallCommand": f"npm install -g @midlajc/proxc@{PROXC_VERSION}",
+    }
+
+
 class RegisterHandler(BaseHTTPRequestHandler):
     def _send_json(self, status, payload):
         raw = json.dumps(payload).encode("utf-8")
@@ -157,6 +166,13 @@ class RegisterHandler(BaseHTTPRequestHandler):
             return
 
         self._send_json(200, {"status": "ready", "hostname": hostname})
+
+    def do_GET(self):
+        if self.path != "/_proxc/version":
+            self._send_json(404, {"error": "not_found"})
+            return
+
+        self._send_json(200, version_payload())
 
     def log_message(self, _format, *_args):  # ty:ignore[invalid-method-override]
         return

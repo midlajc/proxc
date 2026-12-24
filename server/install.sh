@@ -2,9 +2,10 @@
 set -euo pipefail
 
 FRP_VERSION="0.52.3"
+PROXC_VERSION="1.0.2"
 REGISTER_PORT="7090"
 ACME_WEBROOT="/var/www/proxc-acme"
-PROXC_ASSET_BASE_URL="${PROXC_ASSET_BASE_URL:-https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/server}"
+PROXC_ASSET_BASE_URL="${PROXC_ASSET_BASE_URL:-https://raw.githubusercontent.com/midlajc/proxc/refs/tags/v${PROXC_VERSION}/server}"
 
 usage() {
     echo "Usage: $0"
@@ -210,6 +211,7 @@ CERT_EMAIL=${CERT_EMAIL}
 ACME_WEBROOT=${ACME_WEBROOT}
 REGISTER_PORT=${REGISTER_PORT}
 PROXY_UPSTREAM=http://localhost:7080
+PROXC_VERSION=${PROXC_VERSION}
 REGISTER_ENV_EOF
 chmod 600 "$INSTALL_DIR/register.env"
 

@@ -61,6 +61,7 @@ https://app.yourdomain.com
 Before starting the tunnel, the CLI calls the server registration endpoint to ensure HTTPS is provisioned for the requested subdomain.
 
 Tunnel traffic between `frpc` and `frps` uses TLS transport encryption, and each generated proxy enables FRP compression by default.
+Before registration, the CLI also calls `GET /_proxc/version` and requires the server major version to match the client major version.
 
 ## Commands
 
@@ -110,6 +111,7 @@ If tunnel registration fails:
 - confirm the `register-endpoint` is reachable
 - confirm the auth token matches the server configuration
 - confirm the requested subdomain is valid
+- if the CLI reports a version mismatch, install the exact client version printed by the server
 
 If the CLI says config is missing:
 

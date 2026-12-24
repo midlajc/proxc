@@ -70,7 +70,7 @@ https://app.yourdomain.com
 ### Server
 
 ```bash
-curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/server/install.sh | sudo bash
+curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/tags/v1.0.2/server/install.sh | sudo bash
 ```
 
 `server/install.sh` downloads helper assets from the `server/` directory in this repo during install.
@@ -133,9 +133,11 @@ proxc 3000 app
 
 This flow now does:
 
-1. Calls registration API: `POST /_proxc/register`
-2. Issues/ensures cert for `app.<base-domain>`
-3. Starts an FRP tunnel with TLS transport encryption and proxy compression
+1. Calls version endpoint: `GET /_proxc/version`
+2. Verifies the client major version matches the server major version
+3. Calls registration API: `POST /_proxc/register`
+4. Issues/ensures cert for `app.<base-domain>`
+5. Starts an FRP tunnel with TLS transport encryption and proxy compression
 
 Output URL:
 
@@ -184,12 +186,18 @@ which proxc
 
 If installed with npm, ensure your npm global bin directory is in `PATH`.
 
+### Client/server version mismatch
+
+- `proxc` checks `/_proxc/version` before it provisions a tunnel.
+- If the client major version does not match the server major version, the CLI exits and prints the exact client install command to use for that server release.
+- If the server does not expose version metadata, upgrade the server first.
+
 ## Uninstall
 
 Server:
 
 ```bash
-curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/heads/master/server/uninstall.sh | sudo bash
+curl -o- https://raw.githubusercontent.com/midlajc/proxc/refs/tags/v1.0.2/server/uninstall.sh | sudo bash
 ```
 
 Client:

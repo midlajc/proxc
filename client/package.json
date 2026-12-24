@@ -28,7 +28,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "check": "tsc --noEmit -p tsconfig.json"
+    "check": "bash ../scripts/check-versions.sh && tsc --noEmit -p tsconfig.json",
+    "check:versions": "bash ../scripts/check-versions.sh"
   },
   "bin": {
     "proxc": "./dist/proxc.js"

@@ -7,6 +7,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import * as readline from "node:readline";
 import { spawn, spawnSync } from "node:child_process";
+import { CLI_VERSION } from "./version.js";
 
 const FRP_VERSION = "0.52.3";
 const CONFIG_DIR = path.join(os.homedir(), ".proxc");
@@ -20,6 +21,12 @@ interface ClientConfig {
     serverPort: number;
     authToken: string;
     registerEndpoint: string;
+}
+
+interface ServerVersionResponse {
+    productVersion: string;
+    compatibilityPolicy: "major";
+    clientInstallCommand: string;
 }
 
 type CliOptions = Record<string, string | boolean>;
@@ -203,6 +210,7 @@ async function handleTunnel(args: string[]): Promise<void> {
         fail("❌ Invalid subdomain label. Allowed: lowercase letters, numbers, hyphens (no dots, no leading/trailing hyphen).");
     }
 
+    await ensureVersionCompatibility(config);
     const frpcPath = await ensureFrpcBinary();
     await ensureTunnelRegistered(config, subdomain);
     const configPath = await writeFrpcConfig(config, subdomain, localPort);
@@ -319,6 +327,85 @@ async function writeConfig(config: ClientConfig): Promise<void> {
     await fsp.mkdir(CONFIG_DIR, { recursive: true });
     await fsp.writeFile(CONFIG_PATH, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 });
     await fsp.chmod(CONFIG_PATH, 0o600);
+}
+
+async function ensureVersionCompatibility(config: ClientConfig): Promise<void> {
+    const versionEndpoint = resolveVersionEndpoint(config.registerEndpoint);
+
+    let response: Response;
+    try {
+        response = await fetch(versionEndpoint);
+    } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        fail(`❌ Failed to reach server version endpoint at ${versionEndpoint}: ${message}`);
+    }
+
+    if (!response.ok) {
+        fail(
+            `❌ Server at ${config.serverAddress} does not expose PROXC version metadata (${response.status}). Upgrade the server before using client ${CLI_VERSION}.`
+        );
+    }
+
+    let payload: unknown;
+    try {
+        payload = (await response.json()) as unknown;
+    } catch {
+        fail(`❌ Server version response from ${versionEndpoint} is not valid JSON. Upgrade the server before using client ${CLI_VERSION}.`);
+    }
+
+    const serverVersion = validateVersionPayload(payload);
+    const clientMajor = parseMajorVersion(CLI_VERSION, "client");
+    const serverMajor = parseMajorVersion(serverVersion.productVersion, "server");
+
+    if (clientMajor !== serverMajor) {
+        fail(
+            [
+                "❌ Client/server version mismatch.",
+                `Client version: ${CLI_VERSION}`,
+                `Server version: ${serverVersion.productVersion}`,
+                "Install matching client:",
+                serverVersion.clientInstallCommand,
+            ].join("\n")
+        );
+    }
+}
+
+function resolveVersionEndpoint(registerEndpoint: string): string {
+    const url = new URL(registerEndpoint);
+    url.pathname = "/_proxc/version";
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+}
+
+function validateVersionPayload(payload: unknown): ServerVersionResponse {
+    if (!payload || typeof payload !== "object") {
+        fail("❌ Server version response is missing expected metadata.");
+    }
+
+    const maybePayload = payload as Partial<ServerVersionResponse>;
+    if (
+        typeof maybePayload.productVersion !== "string" ||
+        maybePayload.compatibilityPolicy !== "major" ||
+        typeof maybePayload.clientInstallCommand !== "string"
+    ) {
+        fail("❌ Server version response is incomplete. Upgrade the server before using this client.");
+    }
+
+    return {
+        productVersion: maybePayload.productVersion,
+        compatibilityPolicy: maybePayload.compatibilityPolicy,
+        clientInstallCommand: maybePayload.clientInstallCommand,
+    };
+}
+
+function parseMajorVersion(version: string, label: string): number {
+    const match = /^(\d+)\.\d+\.\d+(?:[-+].*)?$/.exec(version);
+    if (!match) {
+        fail(`❌ Invalid ${label} PROXC version: ${version}`);
+    }
+
+    return Number.parseInt(match[1], 10);
 }
 
 async function ensureTunnelRegistered(config: ClientConfig, subdomain: string): Promise<void> {
